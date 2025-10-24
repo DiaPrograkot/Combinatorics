@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Кибер-комбинаторика: Взлом системы Мурки-сенсея</title>
+    <style>
+      :root {
+        --primary: #00c3ff;
+        --secondary: #0066cc;
+        --dark: #0a0a1a;
+        --darker: #050510;
+        --light: #f0f0f0;
+        --accent: #00ffcc;
+        --neon-blue: #00ffff;
+        --neon-green: #39ff14;
+        --game-bg: #1a1a2e;
+        --cyber-blue: #0abdc6;
+        --cyber-purple: #7a00cc;
+        --correct: #00ff88;
+        --incorrect: #ff3366;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--darker);
+        color: var(--light);
+        height: 100vh;
+        overflow: hidden;
+        background-image: radial-gradient(
+            circle at 10% 20%,
+            rgba(0, 195, 255, 0.1) 0%,
+            transparent 25%
+          ),
+          radial-gradient(
+            circle at 90% 80%,
+            rgba(0, 102, 204, 0.1) 0%,
+            transparent 25%
+          ),
+          linear-gradient(to bottom, var(--darker), var(--game-bg));
+        position: relative;
+      }
+
+      /* Анимация матрицы на заднем фоне */
+      .matrix-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0.07;
+      }
+
+      .matrix-code {
+        position: absolute;
+        color: var(--neon-blue);
+        font-family: "Courier New", monospace;
+        font-size: 1.2rem;
+        animation: fall linear infinite;
+        text-shadow: 0 0 5px var(--neon-blue);
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(100vh);
+        }
+      }
+
+      #start-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+            circle at 20% 30%,
+            rgba(0, 195, 255, 0.15) 0%,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(0, 102, 204, 0.15) 0%,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 40% 80%,
+            rgba(0, 255, 204, 0.1) 0%,
+            transparent 40%
+          ),
+          linear-gradient(135deg, var(--darker) 0%, var(--game-bg) 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        transition: opacity 1s ease;
+        padding: 2rem;
+        overflow-y: auto;
+      }
+
+      .cyber-grid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(
+            rgba(0, 195, 255, 0.1) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(0, 195, 255, 0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        opacity: 0.3;
+        z-index: -1;
+      }
+
+      .game-title {
+        font-size: 3.5rem;
+        color: transparent;
+        background: linear-gradient(
+          45deg,
+          var(--primary),
+          var(--cyber-blue),
+          var(--cyber-purple),
+          var(--accent)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        margin-bottom: 1rem;
+        text-align: center;
+        font-weight: 900;
+        letter-spacing: 4px;
+        position: relative;
+        padding: 0.5rem 1.5rem;
+        animation: titleGlow 3s infinite alternate;
+      }
+
+      @keyframes titleGlow {
+        0% {
+          text-shadow: 0 0 15px rgba(0, 195, 255, 0.7),
+            0 0 30px rgba(0, 195, 255, 0.5);
+        }
+        100% {
+          text-shadow: 0 0 20px rgba(0, 195, 255, 0.9),
+            0 0 40px rgba(0, 195, 255, 0.7), 0 0 60px rgba(0, 195, 255, 0.5);
+        }
+      }
+
+      .title-sub {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 2rem;
+        text-align: center;
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+        font-weight: 300;
+        letter-spacing: 2px;
+        animation: flicker 5s infinite alternate;
+      }
+
+      .content-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .sonya-character {
+        flex: 1;
+        min-width: 300px;
+        max-width: 500px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+        z-index: 2;
+      }
+
+      .sonya-character img {
+        width: 100%;
+        height: auto;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      .mission-container {
+        flex: 1;
+        min-width: 300px;
+        max-width: 600px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .mission-brief {
+        background-color: rgba(10, 10, 26, 0.85);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        text-align: center;
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 30px rgba(0, 195, 255, 0.4),
+          inset 0 0 20px rgba(0, 0, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        z-index: 2;
+      }
+
+      .mission-brief::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--primary),
+          var(--secondary),
+          var(--accent)
+        );
+        animation: slide 3s linear infinite;
+      }
+
+      @keyframes slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .mission-text {
+        margin: 1.5rem 0;
+        line-height: 1.6;
+        font-size: 1.2rem;
+      }
+
+      .mission-text p {
+        margin-bottom: 1rem;
+      }
+
+      .start-button {
+        background: linear-gradient(45deg, var(--secondary), var(--primary));
+        color: var(--light);
+        border: none;
+        padding: 1.2rem 2.5rem;
+        border-radius: 0.8rem;
+        font-size: 1.3rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4),
+          0 0 15px rgba(0, 195, 255, 0.5);
+        position: relative;
+        overflow: hidden;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        z-index: 1;
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+      }
+
+      .start-button::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.7s;
+        z-index: -1;
+      }
+
+      .start-button:hover::before {
+        left: 100%;
+      }
+
+      .start-button:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+          0 0 20px rgba(0, 195, 255, 0.7);
+      }
+
+      .hacker-terminal {
+        background-color: rgba(0, 0, 0, 0.7);
+        border: 2px solid var(--neon-blue);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        font-family: "Courier New", monospace;
+        color: var(--neon-blue);
+        text-shadow: 0 0 5px var(--neon-blue);
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .terminal-text {
+        animation: typing 4s steps(40, end), blink 0.75s step-end infinite;
+        white-space: nowrap;
+        overflow: hidden;
+        border-right: 2px solid var(--neon-blue);
+      }
+
+      @keyframes typing {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+
+      @keyframes blink {
+        from,
+        to {
+          border-color: transparent;
+        }
+        50% {
+          border-color: var(--neon-blue);
+        }
+      }
+
+      .cyber-lines {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .cyber-line {
+        position: absolute;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--primary),
+          transparent
+        );
+        height: 1px;
+        width: 100%;
+        animation: lineMove 10s linear infinite;
+      }
+
+      #app {
+        display: none;
+        flex-direction: column;
+        height: 100vh;
+        padding: 1rem;
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+
+      .game-header {
+        display: flex;
+        justify-content: right;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding: 1rem;
+      }
+
+      .game-stats {
+        display: flex;
+        gap: 1.5rem;
+      }
+
+      .stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--accent);
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: var(--light);
+        opacity: 0.8;
+      }
+
+      .game-content {
+        display: flex;
+        flex: 1;
+        gap: 1.5rem;
+      }
+
+      .sonya-sidebar {
+        flex: 0 0 250px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10%;
+      }
+
+      .sonya-avatar {
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-bottom: 1rem;
+        border: 3px solid var(--accent);
+        box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+      }
+
+      .sonya-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .sonya-name {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+      }
+
+      .sonya-title {
+        font-size: 1rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        text-align: center;
+      }
+
+      .sonya-message {
+        background-color: rgba(0, 0, 0, 0.7);
+        border: 2px solid #01e2b7;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-top: 1rem;
+        position: relative;
+        box-shadow: 0 0 10px rgb(4, 178, 150);
+      }
+
+      .sonya-message::before {
+        content: "";
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-bottom: 10px solid #01e2b7;
+      }
+
+      .game-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .lesson-container {
+        background-color: rgba(10, 10, 26, 0.8);
+        border-radius: 1rem;
+        border: 2px solid var(--primary);
+        padding: 1.5rem;
+        box-shadow: 0 0 20px rgba(0, 195, 255, 0.3);
+      }
+
+      .lesson-title {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 1rem;
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+      }
+
+      .lesson-content {
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .example-box {
+        background-color: rgba(0, 0, 0, 0.5);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-left: 4px solid var(--neon-blue);
+      }
+
+      .example-title {
+        color: var(--neon-blue);
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+      }
+
+      .task-container {
+        background-color: rgba(10, 10, 26, 0.8);
+        border-radius: 1rem;
+        border: 2px solid var(--primary);
+        padding: 1.5rem;
+        box-shadow: 0 0 20px rgba(0, 195, 255, 0.3);
+      }
+
+      .task-title {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 1rem;
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+      }
+
+      .task-description {
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .answer-options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .answer-option {
+        background-color: rgba(5, 5, 16, 0.7);
+        border: 2px solid var(--secondary);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .answer-option:hover {
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(0, 195, 255, 0.5);
+        transform: translateY(-3px);
+      }
+
+      .answer-option.correct {
+        border-color: var(--correct);
+        background-color: rgba(0, 255, 136, 0.2);
+        box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+      }
+
+      .answer-option.incorrect {
+        border-color: var(--incorrect);
+        background-color: rgba(255, 51, 102, 0.2);
+        box-shadow: 0 0 15px rgba(255, 51, 102, 0.5);
+      }
+
+      .task-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .next-button,
+      .hint-button {
+        background: linear-gradient(45deg, var(--secondary), var(--primary));
+        color: var(--light);
+        border: none;
+        padding: 0.8rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 0 10px rgba(0, 195, 255, 0.5);
+      }
+
+      .next-button:hover,
+      .hint-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 15px rgba(0, 195, 255, 0.7);
+      }
+
+      .next-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .hint-container {
+        background-color: rgba(0, 0, 0, 0.7);
+        border: 2px solid var(--neon-green);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-top: 1rem;
+        display: none;
+        box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+      }
+
+      .progress-container {
+        width: 100%;
+        background-color: rgba(5, 5, 16, 0.7);
+        border-radius: 1rem;
+        height: 10px;
+        margin: 1rem 0;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--secondary), var(--primary));
+        border-radius: 1rem;
+        width: 0%;
+        transition: width 0.5s ease;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-content {
+        background: linear-gradient(135deg, var(--darker), var(--game-bg));
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        max-width: 600px;
+        width: 90%;
+        text-align: center;
+        border: 3px solid var(--primary);
+        box-shadow: 0 0 40px rgba(0, 195, 255, 0.6);
+        position: relative;
+        animation: modalAppear 0.5s ease-out;
+      }
+
+      @keyframes modalAppear {
+        from {
+          opacity: 0;
+          transform: scale(0.8) translateY(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .modal-title {
+        font-size: 2.5rem;
+        color: var(--accent);
+        margin-bottom: 1.5rem;
+        text-shadow: 0 0 15px rgba(0, 255, 204, 0.7);
+      }
+
+      .modal-message {
+        font-size: 1.2rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+      }
+
+      .modal-button {
+        background: linear-gradient(45deg, var(--secondary), var(--primary));
+        color: var(--light);
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 0.8rem;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .modal-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      }
+
+      @media (max-width: 768px) {
+        .game-title {
+          font-size: 2.5rem;
+        }
+
+        .title-sub {
+          font-size: 1.2rem;
+        }
+
+        .content-container {
+          flex-direction: column;
+        }
+
+        .sonya-character {
+          min-width: 250px;
+          max-width: 350px;
+        }
+
+        .mission-brief {
+          padding: 1.5rem;
+        }
+
+        .game-content {
+          flex-direction: column;
+        }
+
+        .sonya-sidebar {
+          flex: 0 0 auto;
+          width: 100%;
+        }
+
+        .answer-options {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Эффект мерцания для кибер-текста */
+      .cyber-text {
+        animation: flicker 5s infinite alternate;
+      }
+
+      @keyframes flicker {
+        0%,
+        19.999%,
+        22%,
+        62.999%,
+        64%,
+        64.999%,
+        72%,
+        100% {
+          opacity: 1;
+        }
+        20%,
+        21.999%,
+        63%,
+        63.999%,
+        65%,
+        71.999% {
+          opacity: 0.7;
+        }
+      }
+
+      .final-hack-container {
+        background-color: rgba(10, 10, 26, 0.9);
+        border-radius: 1rem;
+        border: 3px solid var(--neon-green);
+        padding: 2rem;
+        box-shadow: 0 0 30px rgba(57, 255, 20, 0.5);
+        text-align: center;
+      }
+
+      .hack-message {
+        font-size: 1.3rem;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+      }
+
+      .password-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin: 2rem 0;
+      }
+
+      .password-option {
+        background: rgba(0, 0, 0, 0.7);
+        border: 2px solid var(--cyber-blue);
+        border-radius: 0.5rem;
+        padding: 1.5rem 1rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .password-option:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 15px var(--cyber-blue);
+      }
+
+      .password-slot {
+        background: rgba(0, 0, 0, 0.5);
+        border: 2px dashed var(--primary);
+        border-radius: 0.5rem;
+        padding: 1.5rem 1rem;
+        font-size: 1.5rem;
+        min-height: 80px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .hack-controls {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .hack-button {
+        background: linear-gradient(45deg, var(--neon-green), var(--accent));
+        color: var(--dark);
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .hack-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 20px rgba(57, 255, 20, 0.7);
+      }
+
+      .hack-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .final-message {
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin: 1.5rem 0;
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+      }
+
+      .fireworks {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 3000;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="start-screen">
+      <div class="cyber-grid"></div>
+      <div class="cyber-lines">
+        <div class="cyber-line" style="top: 20%; animation-delay: 0s"></div>
+        <div class="cyber-line" style="top: 40%; animation-delay: -3s"></div>
+        <div class="cyber-line" style="top: 60%; animation-delay: -6s"></div>
+        <div class="cyber-line" style="top: 80%; animation-delay: -9s"></div>
+      </div>
+
+      <h1 class="game-title cyber-text">КИБЕР-КОМБИНАТОРИКА</h1>
+      <div class="title-sub">ВЗЛОМ СИСТЕМЫ МУРКИ-СЕНСЕЯ</div>
+
+      <div class="content-container">
+        <div class="sonya-character">
+          <img
+            src="sonya.png"
+            alt="Сонечка"
+            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCIgdmlld0JveD0iMCAwIDUwMCA1MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIiByeD0iMTAiIGZpbGw9IiMwMGMzZmYiIGZpbGwtb3BhY2l0eT0iMC4xIi8+CjxwYXRoIGQ9Ik0yNTAgMTUwQzE5NS41NjEgMTUwIDE1MCAxOTUuNTYxIDE1MCAyNTBDMTUwIDMwNC40MzkgMTk1LjU2MSAzNTAgMjUwIDM1MEMzMDQuNDM5IDM1MCAzNTAgMzA0LjQzOSAzNTAgMjUwQzM1MCAxOTUuNTYxIDMwNC40MzkgMTUwIDI1MCAxNTBaIiBmaWxsPSIjMDBjM2ZmIiBmaWxsLW9wYWNpdHk9IjAuMiIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjMwIiBmaWxsPSIjMDBjM2ZmIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSIyMDAiIHI9IjMwIiBmaWxsPSIjMDBjM2ZmIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgo8cGF0aCBkPSJNMTUwIDM1MEMxNzUgMzUwIDIwMCAzNzUgMjAwIDQwMEwzMDAgNDAwQzMwMCAzNzUgMzI1IDM1MCAzNTAgMzUwIiBzdHJva2U9IiMwMGMzZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLW9wYWNpdHk9IjAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=';"
+          />
+        </div>
+
+        <div class="mission-container">
+          <div class="mission-brief">
+            <div class="mission-text">
+              <p>
+                Привет! Я Сонечка, и мне нужна твоя помощь! Мурка-сенсей спрятал
+                свой секретный рецепт кефира за сложной системой защиты.
+              </p>
+              <p>
+                Чтобы взломать её, нам нужно изучить комбинаторику — науку о
+                том, как составлять разные комбинации из предметов.
+              </p>
+              <p>Поможешь мне? Вместе мы сможем добыть этот рецепт!</p>
+            </div>
+
+            <div class="hacker-terminal">
+              <div class="terminal-text">
+                > Инициализация системы взлома... Готово!
+              </div>
+            </div>
+          </div>
+
+          <button class="start-button" id="start-button">НАЧАТЬ ВЗЛОМ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="app">
+      <div class="game-header">
+        <div class="game-stats">
+          <div class="stat">
+            <div class="stat-value" id="level-value">1</div>
+            <div class="stat-label">УРОВЕНЬ</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="score-value">0</div>
+            <div class="stat-label">ОЧКИ</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="lives-value">3</div>
+            <div class="stat-label">ПОПЫТКИ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-content">
+        <div class="sonya-sidebar">
+          <div class="sonya-avatar">
+            <img
+              src="sonya.png"
+              alt="Сонечка"
+              onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCIgdmlld0JveD0iMCAwIDUwMCA1MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIiByeD0iMTAiIGZpbGw9IiMwMGMzZmYiIGZpbGwtb3BhY2l0eT0iMC4xIi8+CjxwYXRoIGQ9Ik0yNTAgMTUwQzE5NS41NjEgMTUwIDE1MCAxOTUuNTYxIDE1MCAyNTBDMTUwIDMwNC40MzkgMTk1LjU2MSAzNTAgMjUwIDM1MEMzMDQuNDM5IDM1MCAzNTAgMzA0LjQzOSAzNTAgMjUwQzM1MCAxOTUuNTYxIDMwNC40MzkgMTUwIDI1MCAxNTBaIiBmaWxsPSIjMDBjM2ZmIiBmaWxsLW9wYWNpdHk9IjAuMiIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjMwIiBmaWxsPSIjMDBjM2ZmIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSIyMDAiIHI9IjMwIiBmaWxsPSIjMDBjM2ZmIiBmaWxsLW9wYWNpdHk9IjAuMyIvPgo8cGF0aCBkPSJNMTUwIDM1MEMxNzUgMzUwIDIwMCAzNzUgMjAwIDQwMEwzMDAgNDAwQzMwMCAzNzUgMzI1IDM1MCAzNTAgMzUwIiBzdHJva2U9IiMwMGMzZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLW9wYWNpdHk9IjAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=';"
+            />
+          </div>
+          <div class="sonya-name">СОНЕЧКА</div>
+          <div class="sonya-title">Кибер-хакер</div>
+          <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <div class="sonya-message" id="sonya-message">
+            Привет! Помоги мне взломать систему Мурки-сенсея. Для этого нужно
+            решать задачи по комбинаторике!
+          </div>
+        </div>
+
+        <div class="game-area">
+          <div id="regular-game-area">
+            <div class="lesson-container">
+              <div class="lesson-title" id="lesson-title">
+                Что такое комбинаторика?
+              </div>
+              <div class="lesson-content" id="lesson-content">
+                <p>
+                  Комбинаторика — это раздел математики, который изучает,
+                  сколько разных комбинаций можно составить из заданных
+                  объектов.
+                </p>
+                <div class="example-box">
+                  <div class="example-title">ПРИМЕР:</div>
+                  <p>
+                    Если у тебя есть 3 разные флешки (красная, синяя и зелёная),
+                    то их можно расставить на столе 6 разными способами:
+                  </p>
+                  <p>
+                    1) красная, синяя, зелёная<br />
+                    2) красная, зелёная, синяя<br />
+                    3) синяя, красная, зелёная<br />
+                    4) синяя, зелёная, красная<br />
+                    5) зелёная, красная, синяя<br />
+                    6) зелёная, синяя, красная
+                  </p>
+                </div>
+                <p>
+                  В комбинаторике есть несколько основных правил, которые
+                  помогают решать такие задачи быстро, не перебирая все варианты
+                  вручную.
+                </p>
+              </div>
+            </div>
+
+            <div class="task-container">
+              <div class="task-title" id="task-title">ЗАДАЧА 1</div>
+              <div class="task-description" id="task-description">
+                У Мурки-сенсея есть 4 разных миски для кефира: красная, синяя,
+                зелёная и жёлтая. Сколькими способами он может расставить их в
+                ряд на полу?
+              </div>
+              <div class="answer-options" id="answer-options">
+                <div class="answer-option" data-correct="false">8</div>
+                <div class="answer-option" data-correct="false">12</div>
+                <div class="answer-option" data-correct="true">24</div>
+                <div class="answer-option" data-correct="false">16</div>
+              </div>
+              <div class="task-controls">
+                <button class="hint-button" id="hint-button">ПОДСКАЗКА</button>
+                <button class="next-button" id="next-button" disabled>
+                  ДАЛЕЕ
+                </button>
+              </div>
+              <div class="hint-container" id="hint-container">
+                <p>
+                  Подсказка: Для первой миски есть 4 варианта выбора, для второй
+                  — 3 варианта (одна уже занята), для третьей — 2 варианта, для
+                  четвёртой — 1 вариант. Умножь эти числа: 4 × 3 × 2 × 1 = 24.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Контейнер для финального взлома (изначально скрыт) -->
+          <div id="final-hack-area" style="display: none">
+            <div class="final-hack-container">
+              <h2 class="lesson-title">ФИНАЛЬНЫЙ ВЗЛОМ!</h2>
+              <div class="hack-message">
+                <p>
+                  Мы почти у цели! Остался последний уровень защиты — пароль из
+                  4 букв.
+                </p>
+                <p>
+                  Мурка-сенсей использует буквы: <strong>М, У, Р, К</strong>
+                </p>
+                <p>
+                  Перетащи буквы в правильном порядке, чтобы составить пароль!
+                </p>
+              </div>
+
+              <div class="password-slots">
+                <div class="password-slot" data-slot="1">?</div>
+                <div class="password-slot" data-slot="2">?</div>
+                <div class="password-slot" data-slot="3">?</div>
+                <div class="password-slot" data-slot="4">?</div>
+              </div>
+
+              <div class="password-grid" id="password-options">
+                <div class="password-option" data-letter="М">М</div>
+                <div class="password-option" data-letter="У">У</div>
+                <div class="password-option" data-letter="Р">Р</div>
+                <div class="password-option" data-letter="К">К</div>
+              </div>
+
+              <div class="final-message" id="final-message">
+                Составь пароль из букв МУРК
+              </div>
+
+              <div class="hack-controls">
+                <button class="hack-button" id="check-password">
+                  ПРОВЕРИТЬ ПАРОЛЬ
+                </button>
+                <button class="hack-button" id="reset-password">
+                  НАЧАТЬ СНАЧАЛА
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="win-modal">
+      <div class="modal-content">
+        <h2 class="modal-title">ПОБЕДА!</h2>
+        <div class="modal-message">
+          <p>Поздравляю! Мы успешно взломали систему защиты Мурки-сенсея!</p>
+          <p>Теперь у нас есть его секретный рецепт кефира:</p>
+          <div class="example-box">
+            <p><strong>СЕКРЕТНЫЙ РЕЦЕПТ КЕФИРА МУРКИ-СЕНСЕЯ:</strong></p>
+            <p>
+              1. Найти самое жирное молоко у соседской коровы<br />
+              2. Добавить магическую закваску из хвоста<br />
+              3. Тщательно перемешать лапкой по часовой стрелке<br />
+              4. Мурлыкать над смесью ровно 3 часа<br />
+              5. Оставить на подоконнике до полнолуния<br />
+              6. Подавать в любимой миске с чувством превосходства!
+            </p>
+          </div>
+          <p>Ты отлично справился с заданиями по комбинаторике!</p>
+        </div>
+        <button class="modal-button" id="win-restart-button">
+          ИГРАТЬ СНОВА
+        </button>
+      </div>
+    </div>
+
+    <div class="modal" id="lose-modal">
+      <div class="modal-content">
+        <h2 class="modal-title">ПРОВАЛ</h2>
+        <div class="modal-message">
+          <p>К сожалению, система защиты заблокировала нас!</p>
+          <p>Мурка-сенсей заметил попытку взлома и усилил защиту.</p>
+          <p>
+            Не расстраивайся! Попробуй ещё раз — у тебя обязательно получится!
+          </p>
+        </div>
+        <button class="modal-button" id="lose-restart-button">
+          ПОПРОБОВАТЬ СНОВА
+        </button>
+      </div>
+    </div>
+
+    <div class="matrix-bg" id="matrix-bg"></div>
+
+    <script>
+      // Инициализация матричного фона
+      function initMatrixBackground() {
+        const matrixBg = document.getElementById("matrix-bg");
+        const characters = "01";
+        const fontSize = 20;
+        const columns = Math.floor(window.innerWidth / fontSize);
+
+        for (let i = 0; i < columns; i++) {
+          const matrixCode = document.createElement("div");
+          matrixCode.className = "matrix-code";
+          matrixCode.style.left = `${i * fontSize}px`;
+          matrixCode.style.animationDuration = `${Math.random() * 10 + 10}s`;
+          matrixCode.style.animationDelay = `${Math.random() * 5}s`;
+
+          let text = "";
+          const rows = Math.floor(window.innerHeight / fontSize);
+          for (let j = 0; j < rows; j++) {
+            text += characters.charAt(
+              Math.floor(Math.random() * characters.length)
+            );
+          }
+
+          matrixCode.textContent = text;
+          matrixBg.appendChild(matrixCode);
+        }
+      }
+
+      let currentLevel = 1;
+      let score = 0;
+      let lives = 3;
+
+      const lessons = [
+        {
+          title: "Перестановки",
+          content: `
+                    <p><strong>Перестановки</strong> — это когда мы расставляем предметы в разном порядке.</p>
+                    <div class="example-box">
+                        <div class="example-title">ПРИМЕР С МИСКАМИ:</div>
+                        <p>У кота есть 3 миски: красная, синяя и зелёная. Сколькими способами он может расставить их в ряд?</p>
+                        <p>Можно посчитать: для первой миски есть 3 варианта, для второй — 2 варианта, для третьей — 1 вариант.</p>
+                        <p>Умножаем: 3 × 2 × 1 = 6 способов.</p>
+                    </div>
+                    <p>Это называется <strong>факториал</strong>! Для 3 предметов: 3! = 6</p>
+                `,
+        },
+        {
+          title: "Правило умножения",
+          content: `
+                    <p><strong>Правило умножения:</strong> Если нужно сделать несколько выборов подряд, перемножь количество вариантов для каждого выбора.</p>
+                    <div class="example-box">
+                        <div class="example-title">ПРИМЕР С КОДОМ:</div>
+                        <p>Нужно составить код из 2 цифр. Каждая цифра может быть от 0 до 9.</p>
+                        <p>Для первой цифры есть 10 вариантов (0-9), для второй цифры — тоже 10 вариантов.</p>
+                        <p>Всего кодов: 10 × 10 = 100</p>
+                    </div>
+                    <p>Это правило работает для любого количества выборов!</p>
+                `,
+        },
+        {
+          title: "Сочетания",
+          content: `
+        <p><strong>Сочетания</strong> — это когда мы выбираем несколько предметов из многих, и порядок НЕ важен.</p>
+        <div class="example-box">
+            <div class="example-title">МАТЕМАТИЧЕСКАЯ ФОРМУЛА:</div>
+            <p>Чтобы найти число сочетаний, используем формулу:</p>
+            <p style="text-align: center;">
+                C(n,k) = n! ÷ (k! × (n-k)!)
+            </p>
+            <p>Где:
+                n — всего предметов, k — сколько выбираем, ! — факториал (умножение чисел подряд)</p>
+            
+            <div class="example-title">ПРИМЕР РАСЧЁТА:</div>
+            <p>Из 4 карандашей выбрать 2:</p>
+            <p>C(4,2) = 4! ÷ (2! × (4-2)!) = 24 ÷ (2 × 2) = 24 ÷ 4 = 6</p>
+            
+            <div class="example-title">ПОЧЕМУ ТАК РАБОТАЕТ:</div>
+            <p>Сначала находим все перестановки. Но порядок не важен, поэтому делим на перестановки выбранных предметов. Получаем: 12 ÷ 2 = 6 способов</p>
+        </div>
+        <p>Эта формула работает для любых сочетаний — просто подставь свои числа!</p>
+    `,
+        },
+        {
+          title: "Размещения",
+          content: `
+            <p><strong>Размещения</strong> — когда мы выбираем часть предметов и порядок ВАЖЕН!</p>
+            <div class="example-box">
+                <div class="example-title">ФОРМУЛА РАЗМЕЩЕНИЙ:</div>
+                <p>A(n,k) = n × (n-1) × ... × (n-k+1)</p>
+                <p>Или: A(n,k) = n! ÷ (n-k)!</p>
+                
+                <div class="example-title">ПРИМЕР:</div>
+                <p>Из 5 котов выбрать 3 призёров (1-е, 2-е, 3-е место).</p>
+                <p>Для 1-го места: 5 вариантов<br>
+                   Для 2-го места: 4 варианта<br>
+                   Для 3-го места: 3 варианта</p>
+                <p>Всего: 5 × 4 × 3 = 60 способов</p>
+            </div>
+        `,
+        },
+        {
+          title: "Перестановки с повторениями",
+          content: `
+            <p>Когда есть одинаковые предметы, количество перестановок уменьшается!</p>
+            <div class="example-box">
+                <div class="example-title">ФОРМУЛА:</div>
+                <p>n! ÷ (n1! × n2! × ... × nk!)</p>
+                <p>где n1, n2... — количество одинаковых предметов</p>
+                
+                <div class="example-title">ПРИМЕР С БУКВАМИ:</div>
+                <p>Слово "КОТ" — 3! = 6 перестановок</p>
+                <p>Слово "МАМА" — буквы: М(2), А(2)</p>
+                <p>4! ÷ (2! × 2!) = 24 ÷ 4 = 6 перестановок</p>
+            </div>
+        `,
+        },
+      ];
+
+      const tasks = [
+        {
+          description:
+            "У Мурки-сенсея есть 4 разных миски для кефира. Сколькими способами он может расставить их в ряд?",
+          options: ["8", "12", "24", "16"],
+          correctIndex: 2,
+          hint: "Это перестановки! 4 × 3 × 2 × 1 = 24",
+        },
+        {
+          description:
+            "Для взлома нужно составить код из 3 цифр (от 0 до 9). Сколько всего возможных кодов?",
+          options: ["100", "1000", "500", "300"],
+          correctIndex: 1,
+          hint: "Правило умножения! Для каждой из 3 цифр есть 10 вариантов: 10 × 10 × 10 = 1000",
+        },
+        {
+          description:
+            "У Мурки-сенсея есть 5 видов корма. Сколькими способами он может выбрать 3 вида для ужина?",
+          options: ["10", "15", "20", "60"],
+          correctIndex: 0,
+          hint: "Это сочетания! Порядок не важен. Из 5 видов выбрать 3 можно 10 способами.",
+        },
+        {
+          description:
+            "В конкурсе Мурки-сенсея участвуют 6 котов. Сколькими способами можно распределить 1-е, 2-е и 3-е место?",
+          options: ["120", "60", "20", "180"],
+          correctIndex: 0,
+          hint: "Это размещения! Из 6 котов выбрать 3 призёров с учётом порядка: 6 × 5 × 4 = 120",
+        },
+        {
+          description:
+            "Сколько разных слов (осмысленных или нет) можно составить из букв слова 'МУРМУР'?",
+          options: ["180", "90", "360", "720"],
+          correctIndex: 1,
+          hint: "Перестановки с повторениями! Буквы: М(2), У(2), Р(2). 6! ÷ (2! × 2! × 2!) = 720 ÷ 8 = 90",
+        },
+      ];
+
+      // Инициализация игры
+      function initGame() {
+        // Обновление статистики
+        updateStats();
+
+        // Загрузка первого урока и задачи
+        loadLesson(0);
+        loadTask(0);
+
+        // Настройка обработчиков событий
+        document
+          .getElementById("hint-button")
+          .addEventListener("click", showHint);
+        document
+          .getElementById("next-button")
+          .addEventListener("click", nextLevel);
+
+        // Настройка обработчиков для вариантов ответа
+        setupAnswerHandlers();
+
+        // Настройка обработчиков для модальных окон
+        document
+          .getElementById("win-restart-button")
+          .addEventListener("click", restartGame);
+        document
+          .getElementById("lose-restart-button")
+          .addEventListener("click", restartGame);
+      }
+
+      // Обновление статистики
+      function updateStats() {
+        document.getElementById("level-value").textContent = currentLevel;
+        document.getElementById("score-value").textContent = score;
+        document.getElementById("lives-value").textContent = lives;
+
+        // Обновление прогресс-бара
+        const progress = ((currentLevel - 1) / (tasks.length + 1)) * 100;
+        document.getElementById("progress-bar").style.width = `${progress}%`;
+      }
+
+      // Загрузка урока
+      function loadLesson(lessonIndex) {
+        const lesson = lessons[lessonIndex];
+        document.getElementById("lesson-title").textContent = lesson.title;
+        document.getElementById("lesson-content").innerHTML = lesson.content;
+      }
+
+      // Загрузка задачи
+      function loadTask(taskIndex) {
+        const task = tasks[taskIndex];
+        document.getElementById("task-title").textContent = `ЗАДАЧА ${
+          taskIndex + 1
+        }`;
+        document.getElementById("task-description").textContent =
+          task.description;
+
+        const answerOptions = document.getElementById("answer-options");
+        answerOptions.innerHTML = "";
+
+        task.options.forEach((option, index) => {
+          const optionElement = document.createElement("div");
+          optionElement.className = "answer-option";
+          optionElement.textContent = option;
+          optionElement.dataset.correct =
+            index === task.correctIndex ? "true" : "false";
+          answerOptions.appendChild(optionElement);
+        });
+
+        // Сброс состояния кнопки "Далее" и скрытие подсказки
+        document.getElementById("next-button").disabled = true;
+        document.getElementById("hint-container").style.display = "none";
+
+        // Обновление сообщения Сонечки
+        document.getElementById("sonya-message").textContent =
+          "Попробуй решить эту задачу! Если не получится, я дам подсказку.";
+        // Настройка обработчиков для новых вариантов ответа
+        setupAnswerHandlers();
+      }
+
+      // Настройка обработчиков для вариантов ответа
+      function setupAnswerHandlers() {
+        const answerOptions = document.querySelectorAll(".answer-option");
+        answerOptions.forEach((option) => {
+          option.addEventListener("click", handleAnswer);
+        });
+      }
+
+      // Обработка выбора ответа
+      function handleAnswer(event) {
+        const selectedOption = event.currentTarget;
+        const isCorrect = selectedOption.dataset.correct === "true";
+
+        // Отключение всех вариантов ответа
+        const allOptions = document.querySelectorAll(".answer-option");
+        allOptions.forEach((option) => {
+          option.removeEventListener("click", handleAnswer);
+          if (option.dataset.correct === "true") {
+            option.classList.add("correct");
+          } else if (option === selectedOption && !isCorrect) {
+            option.classList.add("incorrect");
+          }
+        });
+
+        // Обновление игры в зависимости от результата
+        if (isCorrect) {
+          score += 10;
+          document.getElementById("sonya-message").textContent =
+            "Правильно! Отличная работа! Система защиты ослаблена.";
+        } else {
+          lives--;
+          document.getElementById("sonya-message").textContent =
+            "Неверно! Система защиты зафиксировала ошибку. Будь внимательнее!";
+
+          if (lives <= 0) {
+            setTimeout(showLoseModal, 1000);
+            return;
+          }
+        }
+
+        // Активация кнопки "Далее"
+        document.getElementById("next-button").disabled = false;
+
+        // Обновление статистики
+        updateStats();
+      }
+
+      // Показать подсказку
+      function showHint() {
+        const hintContainer = document.getElementById("hint-container");
+        const currentTaskIndex = currentLevel - 1;
+        hintContainer.innerHTML = `<p>${tasks[currentTaskIndex].hint}</p>`;
+        hintContainer.style.display = "block";
+      }
+
+      // Переход на следующий уровень
+      function nextLevel() {
+        currentLevel++;
+
+        if (currentLevel > tasks.length) {
+          // Запускаем финальный взлом
+          startFinalHack();
+          return;
+        }
+
+        // Загрузка нового урока и задачи
+        loadLesson(currentLevel - 1);
+        loadTask(currentLevel - 1);
+
+        // Обновление статистики
+        updateStats();
+      }
+
+      // Запуск финального взлома
+      function startFinalHack() {
+        // Скрываем обычную игровую область и показываем финальный взлом
+        document.getElementById("regular-game-area").style.display = "none";
+        document.getElementById("final-hack-area").style.display = "block";
+
+        // Обновляем сообщение Сонечки
+        document.getElementById("sonya-message").textContent =
+          "ФИНАЛЬНЫЙ ШАГ! Составь правильный пароль из букв МУРК!";
+        // Настройка обработчиков для финального взлома
+        setupFinalHack();
+      }
+
+      // Настройка финального взлома
+      function setupFinalHack() {
+        const passwordOptions = document.querySelectorAll(".password-option");
+        const passwordSlots = document.querySelectorAll(".password-slot");
+
+        let selectedLetters = ["", "", "", ""];
+
+        // Настройка перетаскивания букв
+        passwordOptions.forEach((option) => {
+          option.addEventListener("click", function () {
+            const letter = this.dataset.letter;
+
+            // Ищем первый свободный слот
+            for (let i = 0; i < passwordSlots.length; i++) {
+              if (selectedLetters[i] === "") {
+                selectedLetters[i] = letter;
+                passwordSlots[i].textContent = letter;
+                passwordSlots[i].style.border = "2px solid var(--neon-blue)";
+                this.style.visibility = "hidden";
+                break;
+              }
+            }
+
+            // Проверяем, все ли слоты заполнены
+            checkPasswordComplete();
+          });
+        });
+
+        // Обработчик для кнопки "Проверить пароль"
+        document
+          .getElementById("check-password")
+          .addEventListener("click", function () {
+            const password = selectedLetters.join("");
+
+            if (password === "МУРК") {
+              document.getElementById("final-message").textContent =
+                "ПАРОЛЬ ПРИНЯТ! ВЗЛОМ УСПЕШЕН!";
+              document.getElementById("final-message").style.color =
+                getComputedStyle(document.documentElement).getPropertyValue(
+                  "--correct"
+                );
+              setTimeout(showWinModal, 1500);
+            } else {
+              lives--;
+              updateStats();
+              document.getElementById("final-message").textContent =
+                "НЕВЕРНЫЙ ПАРОЛЬ! Попробуй ещё раз.";
+              document.getElementById("final-message").style.color =
+                getComputedStyle(document.documentElement).getPropertyValue(
+                  "--incorrect"
+                );
+
+              if (lives <= 0) {
+                setTimeout(showLoseModal, 1000);
+              }
+            }
+          });
+
+        document
+          .getElementById("reset-password")
+          .addEventListener("click", function () {
+            selectedLetters = ["", "", "", ""];
+            passwordSlots.forEach((slot) => {
+              slot.textContent = "?";
+              slot.style.border = "2px dashed var(--primary)";
+            });
+
+            passwordOptions.forEach((option) => {
+              option.style.visibility = "visible";
+            });
+
+            document.getElementById("final-message").textContent =
+              "Составь пароль из букв МУРК";
+            document.getElementById("final-message").style.color = "";
+            document.getElementById("check-password").disabled = true;
+          });
+      }
+
+      // Проверка, заполнены ли все слоты пароля
+      function checkPasswordComplete() {
+        const selectedLetters = Array.from(
+          document.querySelectorAll(".password-slot")
+        )
+          .map((slot) => slot.textContent)
+          .filter((text) => text !== "?");
+
+        document.getElementById("check-password").disabled =
+          selectedLetters.length !== 4;
+      }
+
+      // Показать модальное окно победы
+      function showWinModal() {
+        document.getElementById("win-modal").style.display = "flex";
+      }
+
+      // Показать модальное окно поражения
+      function showLoseModal() {
+        document.getElementById("lose-modal").style.display = "flex";
+      }
+
+      // Перезапуск игры
+      function restartGame() {
+        currentLevel = 1;
+        score = 0;
+        lives = 3;
+
+        // Скрыть модальные окна
+        document.getElementById("win-modal").style.display = "none";
+        document.getElementById("lose-modal").style.display = "none";
+
+        // Вернуться к обычной игровой области
+        document.getElementById("regular-game-area").style.display = "block";
+        document.getElementById("final-hack-area").style.display = "none";
+
+        // Перезапуск игры
+        initGame();
+      }
+
+      // Инициализация при загрузке страницы
+      window.addEventListener("DOMContentLoaded", function () {
+        // Инициализация матричного фона
+        initMatrixBackground();
+
+        // Настройка обработчика для кнопки старта
+        document
+          .getElementById("start-button")
+          .addEventListener("click", function () {
+            document.getElementById("start-screen").style.display = "none";
+            document.getElementById("app").style.display = "block";
+            initGame();
+          });
+      });
+    </script>
+  </body>
+</html>
